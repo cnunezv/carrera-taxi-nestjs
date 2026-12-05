@@ -1,8 +1,8 @@
 import { InvalidTokenException } from '../../domain/exceptions/authentication.exception';
-import { Actor } from '../../domain/models/actor.model';
+import { ActorRequest } from '../dto/request/actor.request';
 import { GetUserByIdPort, TokenPort } from '../../domain/ports/out';
 import { UserId } from '../../domain/value-objects';
-import { AuthenticateTokenQuery } from '../dto/query/user.queries';
+import { AuthenticateTokenQuery } from '../dto/queries/user.queries';
 import { AuthenticateTokenUseCase } from '../ports/in/authenticate-token.use-case';
 
 /**
@@ -16,7 +16,7 @@ export class AuthenticateTokenService implements AuthenticateTokenUseCase {
     private readonly getUserById: GetUserByIdPort,
   ) {}
 
-  async execute(query: AuthenticateTokenQuery): Promise<Actor> {
+  async execute(query: AuthenticateTokenQuery): Promise<ActorRequest> {
     const payload = await this.tokens.verify(query.token);
     if (!payload) throw new InvalidTokenException();
 

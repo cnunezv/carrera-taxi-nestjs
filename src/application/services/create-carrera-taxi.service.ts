@@ -1,4 +1,4 @@
-import { Actor } from '../../domain/models/actor.model';
+import { ActorRequest } from '../dto/request/actor.request';
 import { CarreraTaxiModel } from '../../domain/models/carrera-taxi.model';
 import { SaveCarreraTaxiPort } from '../../domain/ports/out';
 import { UserId } from '../../domain/value-objects';
@@ -10,7 +10,7 @@ import { CreateCarreraTaxiUseCase } from '../ports/in/create-carrera-taxi.use-ca
 export class CreateCarreraTaxiService implements CreateCarreraTaxiUseCase {
   constructor(private readonly saveCarrera: SaveCarreraTaxiPort) {}
 
-  async execute(command: CreateCarreraTaxiCommand, actor: Actor): Promise<CarreraTaxiResponse> {
+  async execute(command: CreateCarreraTaxiCommand, actor: ActorRequest): Promise<CarreraTaxiResponse> {
     // Al construir el modelo se validan todas las reglas del dominio.
     const carrera = CarreraTaxiModel.create(CarreraTaxiApplicationMapper.toData(command), new UserId(actor.id));
     const saved = await this.saveCarrera.save(carrera);

@@ -1,6 +1,6 @@
 import { ForbiddenOperationException } from '../../domain/exceptions/forbidden-operation.exception';
 import { CarreraTaxiNotFoundException } from '../../domain/exceptions/not-found.exception';
-import { Actor } from '../../domain/models/actor.model';
+import { ActorRequest } from '../dto/request/actor.request';
 import { GetCarreraTaxiByIdPort, UpdateCarreraTaxiPort } from '../../domain/ports/out';
 import { CarreraTaxiId } from '../../domain/value-objects';
 import { UpdateCarreraTaxiCommand } from '../dto/command/carrera-taxi.commands';
@@ -14,7 +14,7 @@ export class UpdateCarreraTaxiService implements UpdateCarreraTaxiUseCase {
     private readonly updateCarrera: UpdateCarreraTaxiPort,
   ) {}
 
-  async execute(command: UpdateCarreraTaxiCommand, actor: Actor): Promise<CarreraTaxiResponse> {
+  async execute(command: UpdateCarreraTaxiCommand, actor: ActorRequest): Promise<CarreraTaxiResponse> {
     const id = new CarreraTaxiId(command.id);
     const current = await this.getCarreraById.getById(id);
     if (!current) throw new CarreraTaxiNotFoundException(id.value);

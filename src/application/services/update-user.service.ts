@@ -1,7 +1,8 @@
 import { ForbiddenOperationException } from '../../domain/exceptions/forbidden-operation.exception';
 import { UserNotFoundException } from '../../domain/exceptions/not-found.exception';
 import { UserAlreadyExistsException } from '../../domain/exceptions/user-already-exists.exception';
-import { Actor, isAdmin } from '../../domain/models/actor.model';
+import { isAdmin } from '../../domain/models/actor.model';
+import { ActorRequest } from '../dto/request/actor.request';
 import { GetUserByEmailPort, GetUserByIdPort, PasswordHasherPort, UpdateUserPort } from '../../domain/ports/out';
 import { UserEmail, UserId, UserName, UserPassword, UserRoleValue, UserStatusValue } from '../../domain/value-objects';
 import { UpdateUserCommand } from '../dto/command/user.commands';
@@ -17,7 +18,7 @@ export class UpdateUserService implements UpdateUserUseCase {
     private readonly passwordHasher: PasswordHasherPort,
   ) {}
 
-  async execute(command: UpdateUserCommand, actor: Actor): Promise<UserResponse> {
+  async execute(command: UpdateUserCommand, actor: ActorRequest): Promise<UserResponse> {
     const id = new UserId(command.id);
     const actorIsAdmin = isAdmin(actor);
 
