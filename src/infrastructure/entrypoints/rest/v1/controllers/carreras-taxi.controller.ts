@@ -14,7 +14,7 @@ import { GetAllCarrerasTaxiUseCase } from '../../../../../application/ports/in/g
 import { GetCarreraTaxiByIdUseCase } from '../../../../../application/ports/in/get-carrera-taxi-by-id.use-case';
 import { UpdateCarreraTaxiUseCase } from '../../../../../application/ports/in/update-carrera-taxi.use-case';
 import { UserRole } from '../../../../../domain/constants/user-role.constants';
-import { Actor } from '../../../../../domain/models/actor.model';
+import { ActorRequest } from '../../../../../application/dto/request/actor.request';
 import { CreateCarreraTaxiRequest, UpdateCarreraTaxiRequest } from '../dto/request/carrera-taxi.requests';
 import { CarreraTaxiRestResponse } from '../dto/response/carrera-taxi.rest-response';
 import { CarreraTaxiRestMapper } from '../mappers/carrera-taxi-rest.mapper';
@@ -42,7 +42,7 @@ export class CarrerasTaxiController {
   @ApiOperation({ summary: 'Registrar carrera (ADMIN, MEMBER)', description: 'La carrera queda registrada a nombre del usuario del token.' })
   @ApiCreatedResponse({ type: CarreraTaxiRestResponse })
   @ApiErrors(400, 401, 403)
-  async create(@Body() request: CreateCarreraTaxiRequest, @CurrentActor() actor: Actor): Promise<CarreraTaxiRestResponse> {
+  async create(@Body() request: CreateCarreraTaxiRequest, @CurrentActor() actor: ActorRequest): Promise<CarreraTaxiRestResponse> {
     const created = await this.createCarrera.execute(CarreraTaxiRestMapper.toCreateCommand(request), actor);
     return CarreraTaxiRestMapper.toResponse(created);
   }
@@ -75,7 +75,7 @@ export class CarrerasTaxiController {
   async update(
     @Param('id') id: string,
     @Body() request: UpdateCarreraTaxiRequest,
-    @CurrentActor() actor: Actor,
+    @CurrentActor() actor: ActorRequest,
   ): Promise<CarreraTaxiRestResponse> {
     const updated = await this.updateCarrera.execute(CarreraTaxiRestMapper.toUpdateCommand(id, request), actor);
     return CarreraTaxiRestMapper.toResponse(updated);

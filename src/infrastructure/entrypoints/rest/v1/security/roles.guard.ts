@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { UserRole } from '../../../../../domain/constants/user-role.constants';
 import { ForbiddenOperationException } from '../../../../../domain/exceptions/forbidden-operation.exception';
-import { Actor } from '../../../../../domain/models/actor.model';
+import { ActorRequest } from '../../../../../application/dto/request/actor.request';
 import { IS_PUBLIC_KEY, ROLES_KEY } from './security.decorators';
 
 /**
@@ -21,7 +21,7 @@ export class RolesGuard implements CanActivate {
     const roles = this.reflector.getAllAndOverride<UserRole[] | undefined>(ROLES_KEY, targets);
     if (!roles || roles.length === 0) return true;
 
-    const actor: Actor | undefined = context.switchToHttp().getRequest().actor;
+    const actor: ActorRequest | undefined = context.switchToHttp().getRequest().actor;
     if (!actor || !roles.includes(actor.role)) {
       throw new ForbiddenOperationException(
         `Tu rol (${actor?.role ?? 'ninguno'}) no tiene permiso para esta operación. Roles permitidos: ${roles.join(', ')}.`,

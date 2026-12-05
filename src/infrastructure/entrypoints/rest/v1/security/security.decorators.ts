@@ -1,6 +1,6 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
 import { UserRole } from '../../../../../domain/constants/user-role.constants';
-import { Actor } from '../../../../../domain/models/actor.model';
+import { ActorRequest } from '../../../../../application/dto/request/actor.request';
 
 export const IS_PUBLIC_KEY = 'isPublic';
 export const ROLES_KEY = 'roles';
@@ -12,6 +12,6 @@ export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
 export const Roles = (...roles: UserRole[]) => SetMetadata(ROLES_KEY, roles);
 
 /** Inyecta en el controlador el usuario que hace la petición (lo deja el JwtAuthGuard). */
-export const CurrentActor = createParamDecorator((_: unknown, context: ExecutionContext): Actor => {
+export const CurrentActor = createParamDecorator((_: unknown, context: ExecutionContext): ActorRequest => {
   return context.switchToHttp().getRequest().actor;
 });

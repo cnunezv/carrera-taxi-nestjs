@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/commo
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { GetUserByIdUseCase } from '../../../../../application/ports/in/get-user-by-id.use-case';
 import { LoginUseCase } from '../../../../../application/ports/in/login.use-case';
-import { Actor } from '../../../../../domain/models/actor.model';
+import { ActorRequest } from '../../../../../application/dto/request/actor.request';
 import { LoginRequest } from '../dto/request/login.request';
 import { LoginRestResponse, UserRestResponse } from '../dto/response/user.rest-response';
 import { UserRestMapper } from '../mappers/user-rest.mapper';
@@ -33,7 +33,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Usuario del token', description: 'Devuelve los datos del usuario dueño del JWT.' })
   @ApiOkResponse({ type: UserRestResponse })
   @ApiErrors(401)
-  async me(@CurrentActor() actor: Actor): Promise<UserRestResponse> {
+  async me(@CurrentActor() actor: ActorRequest): Promise<UserRestResponse> {
     return UserRestMapper.toResponse(await this.getUserById.execute({ id: actor.id }, actor));
   }
 }
