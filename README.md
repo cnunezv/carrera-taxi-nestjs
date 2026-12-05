@@ -62,7 +62,7 @@ src/
 │   ├── models/                  UserModel, CarreraTaxiModel, Actor
 │   └── ports/out/               SaveUserPort, GetCarreraTaxiByIdPort, TokenPort, PasswordHasherPort…
 ├── application/
-│   ├── dto/command | query | response
+│   ├── dto/command | queries | request | response
 │   ├── mappers/
 │   ├── ports/in/                CreateCarreraTaxiUseCase, LoginUseCase, …
 │   └── services/                CreateCarreraTaxiService, LoginService, … (clases simples, sin decoradores)

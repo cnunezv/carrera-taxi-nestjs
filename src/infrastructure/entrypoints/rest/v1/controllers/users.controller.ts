@@ -14,7 +14,7 @@ import { GetAllUsersUseCase } from '../../../../../application/ports/in/get-all-
 import { GetUserByIdUseCase } from '../../../../../application/ports/in/get-user-by-id.use-case';
 import { UpdateUserUseCase } from '../../../../../application/ports/in/update-user.use-case';
 import { UserRole } from '../../../../../domain/constants/user-role.constants';
-import { Actor } from '../../../../../domain/models/actor.model';
+import { ActorRequest } from '../../../../../application/dto/request/actor.request';
 import { CreateUserRequest, UpdateUserRequest } from '../dto/request/user.requests';
 import { UserRestResponse } from '../dto/response/user.rest-response';
 import { UserRestMapper } from '../mappers/user-rest.mapper';
@@ -60,7 +60,7 @@ export class UsersController {
   @ApiParam(ID_PARAM)
   @ApiOkResponse({ type: UserRestResponse })
   @ApiErrors(400, 401, 403, 404)
-  async findOne(@Param('id') id: string, @CurrentActor() actor: Actor): Promise<UserRestResponse> {
+  async findOne(@Param('id') id: string, @CurrentActor() actor: ActorRequest): Promise<UserRestResponse> {
     return UserRestMapper.toResponse(await this.getUserById.execute({ id }, actor));
   }
 
@@ -72,7 +72,7 @@ export class UsersController {
   @ApiParam(ID_PARAM)
   @ApiOkResponse({ type: UserRestResponse })
   @ApiErrors(400, 401, 403, 404, 409)
-  async update(@Param('id') id: string, @Body() request: UpdateUserRequest, @CurrentActor() actor: Actor): Promise<UserRestResponse> {
+  async update(@Param('id') id: string, @Body() request: UpdateUserRequest, @CurrentActor() actor: ActorRequest): Promise<UserRestResponse> {
     return UserRestMapper.toResponse(await this.updateUser.execute(UserRestMapper.toUpdateCommand(id, request), actor));
   }
 
@@ -83,7 +83,7 @@ export class UsersController {
   @ApiParam(ID_PARAM)
   @ApiNoContentResponse({ description: 'Eliminado.' })
   @ApiErrors(400, 401, 403, 404, 409)
-  async remove(@Param('id') id: string, @CurrentActor() actor: Actor): Promise<void> {
+  async remove(@Param('id') id: string, @CurrentActor() actor: ActorRequest): Promise<void> {
     await this.deleteUser.execute({ id }, actor);
   }
 }

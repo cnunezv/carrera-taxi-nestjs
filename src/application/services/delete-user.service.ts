@@ -1,7 +1,7 @@
 import { BusinessRuleException } from '../../domain/exceptions/business-rule.exception';
 import { ForbiddenOperationException } from '../../domain/exceptions/forbidden-operation.exception';
 import { UserNotFoundException } from '../../domain/exceptions/not-found.exception';
-import { Actor } from '../../domain/models/actor.model';
+import { ActorRequest } from '../dto/request/actor.request';
 import { CountCarrerasTaxiByUserPort, DeleteUserPort, GetUserByIdPort } from '../../domain/ports/out';
 import { UserId } from '../../domain/value-objects';
 import { DeleteUserCommand } from '../dto/command/user.commands';
@@ -14,7 +14,7 @@ export class DeleteUserService implements DeleteUserUseCase {
     private readonly deleteUser: DeleteUserPort,
   ) {}
 
-  async execute(command: DeleteUserCommand, actor: Actor): Promise<void> {
+  async execute(command: DeleteUserCommand, actor: ActorRequest): Promise<void> {
     const id = new UserId(command.id);
     if (actor.id === id.value) throw new ForbiddenOperationException('No puedes eliminar tu propia cuenta.');
 
