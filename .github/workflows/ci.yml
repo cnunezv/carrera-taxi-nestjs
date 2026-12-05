@@ -1,0 +1,88 @@
+# Integración continua: compila, prueba y, si todo pasa en main, pide el despliegue a Render.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Compilación y pruebas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Revisión de tipos
+        run: npm run lint
+      - name: Pruebas unitarias (dominio y casos de uso)
+        run: npm test -- --coverage
+      - name: Pruebas e2e (HTTP con adaptadores en memoria)
+        run: npm run test:e2e
+      - name: Compilar
+        run: npm run build
+
+  smoke:
+    name: Prueba de punta a punta contra MySQL
+    needs: build
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root123
+          MYSQL_DATABASE: carrera_taxi
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot123"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: root123
+      DB_NAME: carrera_taxi
+      JWT_SECRET: secreto-solo-para-ci-${{ github.run_id }}
+      ADMIN_EMAIL: admin.ci@carrerataxi.co
+      ADMIN_PASSWORD: AdminCI${{ github.run_number }}x
+      PORT: 3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Arrancar la API (aplica el esquema y crea el administrador)
+        run: |
+          nohup node dist/main.js > app.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/api/health && break; sleep 2; done
+      - name: Prueba de humo
+        run: BASE_URL=http://localhost:3000 bash tests/smoke.sh
+      - name: Colección de Postman con Newman
+        run: >-
+          npx -y newman@6 run postman/CarreraTaxi-NestJS.postman_collection.json
+          --env-var baseUrl=http://localhost:3000
+          --env-var adminEmail="$ADMIN_EMAIL"
+          --env-var adminPassword="$ADMIN_PASSWORD"
+      - name: Log de la API si algo falla
+        if: failure()
+        run: cat app.log
+
+  deploy:
+    name: Despliegue en Render
+    needs: smoke
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar al deploy hook
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "No hay RENDER_DEPLOY_HOOK_URL; Render despliega por su cuenta."; exit 0; fi
+          curl -fsS -X POST "$HOOK" > /dev/null && echo "Despliegue solicitado."
